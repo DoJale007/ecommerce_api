@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 from products import products
 from products import list_of_ids
-
+from db import products_collection, users_collection
 
 app = FastAPI()
 
@@ -19,7 +19,7 @@ class User(BaseModel):
 
 
 class LoginCredentials(BaseModel):
-    username: str
+    email: str
     password: str
 
 
@@ -38,6 +38,9 @@ def read_root():
 # List of sample products endpoint
 @app.get("/products")
 def get_products():
+    # Get all products from database
+    products = products_collection.find().to_list()
+    # Response
     return {"products": products}
 
 
@@ -62,7 +65,7 @@ def register_user(user: User):
 def user_login(login_credentials: LoginCredentials):
     for existing_user in users:
         if (
-            existing_user["username"] == login_credentials.username
+            existing_user["email"] == login_credentials.email
             and existing_user["password"] == login_credentials.password
         ):
             return {"Message": "Successful Login"}
